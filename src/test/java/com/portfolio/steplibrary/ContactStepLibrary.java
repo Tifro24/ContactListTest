@@ -16,8 +16,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ContactStepLibrary {
     private final RegistrationUtils registrationUtils;
@@ -80,6 +79,32 @@ public class ContactStepLibrary {
 
         response = client.send(request, HttpResponse.BodyHandlers.ofString());
         System.out.println("Response Body: " + response.body());
+    }
+
+    public void getAllContactsRequest() throws IOException, InterruptedException {
+        String targetUrl = baseUrl + "contacts";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(targetUrl))
+                .header("Authorization", "Bearer " + scenarioContext.getSessionToken() )
+                .GET()
+                .build();
+
+        response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println("Response Body: " + response.body());
+    }
+
+    public void validateEmptyResponse(String field) throws JsonProcessingException {
+        String responseBody = response.body();
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode jsonResponse = mapper.readTree(responseBody);
+        if(field.equalsIgnoreCase("lastName")){
+            assertTrue(jsonResponse.path("lastName").isEmpty());
+        }
+        else{
+            assertTrue(jsonResponse.path("firstName").isEmpty());
+
+        }
+
     }
 
     public String extractCreatedContactId() throws JsonProcessingException {

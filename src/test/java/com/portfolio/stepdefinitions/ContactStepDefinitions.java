@@ -45,6 +45,16 @@ public class ContactStepDefinitions {
         contactStepLibrary.postCreateContactRequest(createContactRequest);
     }
 
+    @When("I create a new contact with missing {string}")
+    public void iCreateANewContactWithMissingField(String field) throws IOException, InterruptedException {
+        if (field.equalsIgnoreCase("lastName")){
+            createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "");
+        } else{
+            createContactRequest = contactStepLibrary.createContactRequest("", "Bongomo");
+        }
+        contactStepLibrary.postCreateContactRequest(createContactRequest);
+    }
+
 
     @And("the returned contact details should match the submitted details")
     public void theReturnedContactDetailsShouldMatchTheSubmittedDetails() throws JsonProcessingException {
@@ -69,5 +79,15 @@ public class ContactStepDefinitions {
     @Then("the response status code is {int}")
     public void validateStatusCode(int expectedStatusCode) {
         contactStepLibrary.validateStatusCode(expectedStatusCode);
+    }
+
+    @When("I retrieve all contact details")
+    public void iRetrieveAllContactDetails() throws IOException, InterruptedException {
+        contactStepLibrary.getAllContactsRequest();
+    }
+
+    @Then("the invalid contact has not been created due to missing {string}")
+    public void theInvalidContactHasNotBeenCreated(String field) throws JsonProcessingException {
+        contactStepLibrary.validateEmptyResponse(field);
     }
 }
