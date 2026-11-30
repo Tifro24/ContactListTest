@@ -1,6 +1,7 @@
 package com.portfolio.steplibrary;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.portfolio.client.ApiClient;
 import com.portfolio.models.CreateUserRequest;
 import com.portfolio.models.CreateUserResponse;
 import com.portfolio.models.UserLoginRequest;
@@ -8,9 +9,6 @@ import com.portfolio.utils.RegistrationUtils;
 
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -18,15 +16,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RegistrationStepLibrary {
     private final RegistrationUtils registrationUtils;
+    private final ApiClient apiClient;
 
     public RegistrationStepLibrary(
-            RegistrationUtils registrationUtils) {
+            RegistrationUtils registrationUtils,
+            ApiClient apiClient) {
 
         this.registrationUtils = registrationUtils;
+        this.apiClient = apiClient;
     }
-    HttpClient client = HttpClient.newHttpClient();
-    HttpResponse<String> response;
-    String baseUrl = "https://thinking-tester-contact-list.herokuapp.com/";
+    private HttpResponse<String> response;
 
     public CreateUserRequest createUserRequest(String firstName, String lastName){
         return CreateUserRequest.builder().
@@ -38,19 +37,8 @@ public class RegistrationStepLibrary {
 
     }
 
-    public void postCreateUserRequest(CreateUserRequest createdUser, String urlSuffix) throws IOException, InterruptedException {
-
-        ObjectMapper mapper = new ObjectMapper();
-        String targetUrl = baseUrl + urlSuffix;
-        String jsonPayload = mapper.writeValueAsString(createdUser);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(targetUrl))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                .build();
-
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        System.out.println("Response Body: " + response.body());
+    public void postCreateUserRequest(CreateUserRequest createdUser) throws IOException, InterruptedException {
+        response = apiClient.post("users", createdUser, null);
     }
 
     public void validateCreatedUserResponse(String firstName, String lastName, String email) throws JsonProcessingException {
@@ -98,21 +86,9 @@ public class RegistrationStepLibrary {
        }
     }
 
-    public CreateUserResponse postUserLoginRequest(UserLoginRequest userLoginRequest) throws IOException, InterruptedException {
-
-        ObjectMapper mapper = new ObjectMapper();
-        String targetUrl = baseUrl + "users/login";
-        String jsonPayload = mapper.writeValueAsString(userLoginRequest);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(targetUrl))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                .build();
-
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        CreateUserResponse actualResponse = mapper.readValue(response.body(), CreateUserResponse.class);
-        System.out.println("Response Body: " + response.body());
-        return actualResponse;
+    public HttpResponse<String> postUserLoginRequest(UserLoginRequest userLoginRequest) throws IOException, InterruptedException {
+        response = apiClient.post("users/login", userLoginRequest, null);
+        return response;
     }
 
     public String extractToken() throws JsonProcessingException {

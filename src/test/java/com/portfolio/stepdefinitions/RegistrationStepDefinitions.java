@@ -35,12 +35,12 @@ public class RegistrationStepDefinitions {
     @Given("I have an existing user")
     public void iHaveAnExistingUser() throws IOException, InterruptedException {
         createUserRequest = registrationStepLibrary.createUserRequest("John", "Doe");
-        registrationStepLibrary.postCreateUserRequest(createUserRequest, "users");
+        registrationStepLibrary.postCreateUserRequest(createUserRequest);
     }
 
     @When("I register a new user")
     public void registerNewUser() throws IOException, InterruptedException {
-        registrationStepLibrary.postCreateUserRequest(createUserRequest, "users");
+        registrationStepLibrary.postCreateUserRequest(createUserRequest);
     }
 
     @Then("the response status code should be {int}")

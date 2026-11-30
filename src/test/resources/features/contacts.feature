@@ -20,7 +20,8 @@ Feature: Contact Interactions
     When I create a new contact with missing "<Field>"
     Then the response status code is 400
     When I retrieve all contact details
-    Then the invalid contact has not been created due to missing "<Field>"
+    Then the response status code is 200
+    Then the invalid contact has not been created
     Examples:
       | Field     |
       | lastName  |

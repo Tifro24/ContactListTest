@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.portfolio.client.ApiClient;
 import com.portfolio.context.ScenarioContext;
 import com.portfolio.models.*;
 import com.portfolio.utils.RegistrationUtils;
@@ -21,15 +22,18 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ContactStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ScenarioContext scenarioContext;
+    private final ApiClient apiClient;
     HttpClient client = HttpClient.newHttpClient();
     HttpResponse<String> response;
     String baseUrl = "https://thinking-tester-contact-list.herokuapp.com/";
 
     public ContactStepLibrary(
             RegistrationUtils registrationUtils,
-            ScenarioContext scenarioContext) {
+            ScenarioContext scenarioContext,
+            ApiClient apiClient) {
         this.registrationUtils = registrationUtils;
         this.scenarioContext = scenarioContext;
+        this.apiClient = apiClient;
 
     }
 
@@ -51,21 +55,7 @@ public class ContactStepLibrary {
     }
 
     public void postCreateContactRequest(CreateContactRequest createContactRequest) throws IOException, InterruptedException {
-
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        String targetUrl = baseUrl + "contacts";
-        String jsonPayload = mapper.writeValueAsString(createContactRequest);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(targetUrl))
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + scenarioContext.getSessionToken() )
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                .build();
-
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        System.out.println("Response Body: " + response.body());
+        response = apiClient.post("contacts", createContactRequest, scenarioContext.getSessionToken());
         System.out.println("Status Code: " + response.statusCode());
     }
 
@@ -93,18 +83,12 @@ public class ContactStepLibrary {
         System.out.println("Response Body: " + response.body());
     }
 
-    public void validateEmptyResponse(String field) throws JsonProcessingException {
+    public void validateContactListIsEmpty() throws JsonProcessingException {
         String responseBody = response.body();
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode jsonResponse = mapper.readTree(responseBody);
-        if(field.equalsIgnoreCase("lastName")){
-            assertTrue(jsonResponse.path("lastName").isEmpty());
-        }
-        else{
-            assertTrue(jsonResponse.path("firstName").isEmpty());
-
-        }
-
+        JsonNode contacts = mapper.readTree(responseBody);
+        assertTrue(contacts.isArray());
+        assertEquals(0, contacts.size());
     }
 
     public String extractCreatedContactId() throws JsonProcessingException {
