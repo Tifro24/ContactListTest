@@ -3,7 +3,6 @@ package com.portfolio.client;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.URI;
@@ -11,7 +10,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-@Slf4j
 public class ApiClient {
 
     private final HttpClient client = HttpClient.newHttpClient();
@@ -42,9 +40,41 @@ public class ApiClient {
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                 .build();
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        log.info("Status Code: {}", response.statusCode());
-        return response;
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+
+    }
+
+    public HttpResponse<String> get(
+            String endpoint,
+            String token
+    ) throws IOException, InterruptedException {
+        String targetUrl = BASE_URL + endpoint;
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create(targetUrl));
+        if(token != null && !token.isBlank()){
+            builder.header("Authorization", "Bearer " + token);
+        }
+
+        HttpRequest request = builder.GET().build();
+
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    public HttpResponse<String> delete(
+            String endpoint,
+            String token
+    ) throws IOException, InterruptedException {
+            String targetUrl = BASE_URL + endpoint;
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
+                    .uri(URI.create(targetUrl));
+
+            if(token != null && !token.isBlank()){
+                builder.header("Authorization", "Bearer " + token);
+            }
+
+            HttpRequest request = builder.DELETE().build();
+
+            return client.send(request, HttpResponse.BodyHandlers.ofString());
 
     }
 }

@@ -11,9 +11,6 @@ import com.portfolio.models.*;
 import com.portfolio.utils.RegistrationUtils;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 
@@ -23,9 +20,7 @@ public class ContactStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ScenarioContext scenarioContext;
     private final ApiClient apiClient;
-    HttpClient client = HttpClient.newHttpClient();
     HttpResponse<String> response;
-    String baseUrl = "https://thinking-tester-contact-list.herokuapp.com/";
 
     public ContactStepLibrary(
             RegistrationUtils registrationUtils,
@@ -60,26 +55,13 @@ public class ContactStepLibrary {
     }
 
     public void getContactRequest() throws IOException, InterruptedException {
-        String targetUrl = baseUrl + "contacts/" + scenarioContext.getContactId();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(targetUrl))
-                .header("Authorization", "Bearer " + scenarioContext.getSessionToken() )
-                .GET()
-                .build();
-
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        String targetEndpoint = "contacts/" + scenarioContext.getContactId();
+        response = apiClient.get(targetEndpoint, scenarioContext.getSessionToken());
         System.out.println("Response Body: " + response.body());
     }
 
     public void getAllContactsRequest() throws IOException, InterruptedException {
-        String targetUrl = baseUrl + "contacts";
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(targetUrl))
-                .header("Authorization", "Bearer " + scenarioContext.getSessionToken() )
-                .GET()
-                .build();
-
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        response = apiClient.get("contacts", scenarioContext.getSessionToken());
         System.out.println("Response Body: " + response.body());
     }
 
