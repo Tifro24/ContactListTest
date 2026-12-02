@@ -26,3 +26,14 @@ Feature: Contact Interactions
       | Field     |
       | lastName  |
       | firstName |
+
+
+  @TC006 @smoke
+  Scenario: Successfully delete an existing contact
+    Given a registered user exists and is logged in
+    Then I store the session token
+    And an existing contact belongs to the user
+    When I delete the existing contact
+    Then the response status code is 200
+    When I retrieve contact details
+    Then the response status code is 404

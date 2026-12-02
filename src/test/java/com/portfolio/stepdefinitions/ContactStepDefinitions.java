@@ -88,4 +88,17 @@ public class ContactStepDefinitions {
     public void theInvalidContactHasNotBeenCreated() throws JsonProcessingException {
         contactStepLibrary.validateContactListIsEmpty();
     }
+
+    @And("an existing contact belongs to the user")
+    public void anExistingContactBelongsToTheUser() throws IOException, InterruptedException {
+        createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "Bongomo");
+        contactStepLibrary.postCreateContactRequest(createContactRequest);
+        contactStepLibrary.validateStatusCode(201);
+        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId());
+    }
+
+    @When("I delete the existing contact")
+    public void iDeleteTheExistingContact() throws IOException, InterruptedException {
+        contactStepLibrary.deleteContactRequest();
+    }
 }

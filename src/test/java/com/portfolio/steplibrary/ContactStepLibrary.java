@@ -65,6 +65,13 @@ public class ContactStepLibrary {
         System.out.println("Response Body: " + response.body());
     }
 
+    public void deleteContactRequest() throws IOException, InterruptedException {
+        String targetEndpoint = "contacts/" + scenarioContext.getContactId();
+        response = apiClient.delete(targetEndpoint, scenarioContext.getSessionToken());
+        assertEquals(200, response.statusCode());
+        System.out.println("Status Code: " + response.statusCode());
+    }
+
     public void validateContactListIsEmpty() throws JsonProcessingException {
         String responseBody = response.body();
         ObjectMapper mapper = new ObjectMapper();
