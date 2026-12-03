@@ -91,3 +91,63 @@ Expected Result:
 - The deleted contact is no longer retrievable
 
 Priority: Medium
+
+Test Case ID: TC-006
+
+Title: 	Login using correct user details
+
+Preconditions: A registered user exists and not currently logged in. Does not require an authentication token.
+
+Test Steps:
+1. Create JSON request body with a valid email and valid password.
+2. Send a POST request to /users/login with the Content-Type: application/json header.
+3. Inspect the HTTP response
+   Expected Result:
+- Should return a 200 response.
+
+Priority: High
+
+Test Case ID: TC-007
+
+Title: 	Reject contact retrieval without authentication
+
+Preconditions: A registered user exists and is currently logged in. Does not require an authentication token.
+
+Test Steps:
+1. Send a GET request to /contacts without an authentication token.
+2. Inspect the HTTP response
+   Expected Result:
+- Should return a 401 response.
+
+Priority: High
+
+Test Case ID: TC-008
+
+Title: 	Reject contact retrieval with an invalid token
+
+Preconditions: A registered user exists and is currently logged in. Requires an authentication token.
+
+Test Steps:
+1. Send a GET request to /contacts with an invalid token.
+2. Inspect the HTTP response
+   Expected Result:
+- Should return a 401 response.
+
+Priority: High
+
+Test Case ID: TC-009
+
+Title: 	Prevent one user from accessing another user's contact
+
+Preconditions: Two registered users exists (User A and User B). User A has a contact. 
+
+Test Steps:
+1. Create User A and create a contact for User A
+2. Store the contact ID for the created contact of User A
+3. Create User B
+4. User B attempts to retrieve the contact details for the stored contact ID
+5. Inspect the HTTP response
+   Expected Result:
+- Should return a 401 response.
+
+Priority: High
