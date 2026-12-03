@@ -49,19 +49,19 @@ public class ContactStepLibrary {
 
     }
 
-    public void postCreateContactRequest(CreateContactRequest createContactRequest) throws IOException, InterruptedException {
-        response = apiClient.post("contacts", createContactRequest, scenarioContext.getSessionToken());
+    public void postCreateContactRequest(CreateContactRequest createContactRequest, String sessionToken) throws IOException, InterruptedException {
+        response = apiClient.post("contacts", createContactRequest, sessionToken);
         System.out.println("Status Code: " + response.statusCode());
     }
 
-    public void getContactRequest() throws IOException, InterruptedException {
-        String targetEndpoint = "contacts/" + scenarioContext.getContactId();
-        response = apiClient.get(targetEndpoint, scenarioContext.getSessionToken());
+    public void getContactRequest(String contactId, String sessionToken) throws IOException, InterruptedException {
+        String targetEndpoint = "contacts/" + contactId;
+        response = apiClient.get(targetEndpoint, sessionToken);
         System.out.println("Response Body: " + response.body());
     }
 
-    public void getAllContactsRequest() throws IOException, InterruptedException {
-        response = apiClient.get("contacts", scenarioContext.getSessionToken());
+    public void getAllContactsRequest(String sessionToken) throws IOException, InterruptedException {
+        response = apiClient.get("contacts", sessionToken);
         System.out.println("Response Body: " + response.body());
     }
 

@@ -40,7 +40,7 @@ public class ContactStepDefinitions {
     @Given("I create a new contact")
     public void iCreateANewContact() throws IOException, InterruptedException {
         createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "Bongomo");
-        contactStepLibrary.postCreateContactRequest(createContactRequest);
+        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
     }
 
     @When("I create a new contact with missing {string}")
@@ -50,7 +50,7 @@ public class ContactStepDefinitions {
         } else{
             createContactRequest = contactStepLibrary.createContactRequest("", "Bongomo");
         }
-        contactStepLibrary.postCreateContactRequest(createContactRequest);
+        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
     }
 
 
@@ -61,7 +61,7 @@ public class ContactStepDefinitions {
 
     @When("I retrieve contact details")
     public void iRetrieveContactDetails() throws IOException, InterruptedException {
-        contactStepLibrary.getContactRequest();
+        contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getSessionToken());
     }
 
     @Then("I store the session token")
@@ -81,7 +81,7 @@ public class ContactStepDefinitions {
 
     @When("I retrieve all contact details")
     public void iRetrieveAllContactDetails() throws IOException, InterruptedException {
-        contactStepLibrary.getAllContactsRequest();
+        contactStepLibrary.getAllContactsRequest(scenarioContext.getSessionToken());
     }
 
     @Then("the invalid contact has not been created")
@@ -92,7 +92,7 @@ public class ContactStepDefinitions {
     @And("an existing contact belongs to the user")
     public void anExistingContactBelongsToTheUser() throws IOException, InterruptedException {
         createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "Bongomo");
-        contactStepLibrary.postCreateContactRequest(createContactRequest);
+        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
         contactStepLibrary.validateStatusCode(201);
         scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId());
     }

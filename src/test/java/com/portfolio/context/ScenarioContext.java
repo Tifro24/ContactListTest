@@ -1,16 +1,26 @@
 package com.portfolio.context;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @NoArgsConstructor
 @Data
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class ScenarioContext {
-    String email;
-    String password;
-    String authenticationToken;
-    String sessionToken;
-    String contactId;
+    private String email;
+    private String password;
+    private String authenticationToken;
+    private String sessionToken;
+    private String contactId;
+    private final Map<String, String> userTokens = new HashMap<>();
+
+    public void storeUserToken(String user, String token) {
+        userTokens.put(user, token);
+    }
+
+    public String getUserToken(String user) {
+        return userTokens.get(user);
+    }
 }
