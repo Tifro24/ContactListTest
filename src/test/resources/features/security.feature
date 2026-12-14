@@ -6,13 +6,13 @@ Feature: Security
   Scenario: Reject contact retrieval without authentication
     Given a registered user exists and is logged in
     When I retrieve all contacts without an authentication token
-    Then the returned response status code should be 401
+    Then the response status code should be 401
 
   @security @TC008
   Scenario: Reject contact retrieval with an invalid token
     Given a registered user exists and is logged in
     When I retrieve all contacts with an invalid token
-    Then the returned response status code should be 401
+    Then the response status code should be 401
 
   @security @TC009
   Scenario: Prevent access to another user's contact

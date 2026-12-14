@@ -11,6 +11,7 @@ import io.cucumber.java.en.Then;
 import com.portfolio.steplibrary.RegistrationStepLibrary;
 
 import java.io.IOException;
+import java.net.http.HttpResponse;
 
 public class RegistrationStepDefinitions {
 
@@ -26,6 +27,7 @@ public class RegistrationStepDefinitions {
     }
     CreateUserRequest createUserRequest;
     UserLoginRequest userLoginRequest;
+    private HttpResponse<String> postCreateUserResponse;
 
     @Given("I have valid and unique registration details")
     public void prepareRegistrationDetails() {
@@ -35,42 +37,38 @@ public class RegistrationStepDefinitions {
     @Given("I have an existing user")
     public void iHaveAnExistingUser() throws IOException, InterruptedException {
         createUserRequest = registrationStepLibrary.createUserRequest("John", "Doe");
-        registrationStepLibrary.postCreateUserRequest(createUserRequest);
+        postCreateUserResponse = registrationStepLibrary.postCreateUserRequest(createUserRequest);
     }
 
     @When("I register a new user")
     public void registerNewUser() throws IOException, InterruptedException {
-        registrationStepLibrary.postCreateUserRequest(createUserRequest);
+        postCreateUserResponse = registrationStepLibrary.postCreateUserRequest(createUserRequest);
     }
 
-    @Then("the response status code should be {int}")
-    public void validateStatusCode(int expectedStatusCode) {
-        registrationStepLibrary.validateStatusCode(expectedStatusCode);
-    }
 
     @Then("the returned user details should match the submitted details")
     public void validateUserDetails() throws JsonProcessingException {
-        registrationStepLibrary.validateCreatedUserResponse(createUserRequest.getFirstName(), createUserRequest.getLastName(), createUserRequest.getEmail());
+        registrationStepLibrary.validateCreatedUserResponse(createUserRequest.getFirstName(), createUserRequest.getLastName(), createUserRequest.getEmail(), postCreateUserResponse);
 
     }
 
     @Then("a valid authentication token {string} returned")
     public void validateAuthenticationToken(String expectToken) throws JsonProcessingException {
-        registrationStepLibrary.validateReturnedToken(expectToken.equalsIgnoreCase("is"));
+        registrationStepLibrary.validateReturnedToken(expectToken.equalsIgnoreCase("is"), postCreateUserResponse);
 
     }
 
     @When("I login using {string} user details")
     public void iLoginUsingInvalidUserDetails(String validDetails) throws IOException, InterruptedException {
         userLoginRequest = registrationStepLibrary.createUserLoginRequest(createUserRequest.getEmail(), createUserRequest.getPassword(), validDetails.equalsIgnoreCase("invalid"));
-        registrationStepLibrary.postUserLoginRequest(userLoginRequest);
+        postCreateUserResponse = registrationStepLibrary.postUserLoginRequest(userLoginRequest);
     }
 
     @And("I store the user registration details")
     public void iStoreTheUserRegistrationDetails() throws JsonProcessingException {
         scenarioContext.setEmail(createUserRequest.getEmail());
         scenarioContext.setPassword(createUserRequest.getPassword());
-        scenarioContext.setAuthenticationToken(registrationStepLibrary.extractToken());
+        scenarioContext.setAuthenticationToken(registrationStepLibrary.extractToken(postCreateUserResponse));
     }
 }
 

@@ -11,12 +11,18 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import java.io.IOException;
+import java.net.http.HttpResponse;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ContactStepDefinitions {
     private final ScenarioContext scenarioContext;
     private final ContactStepLibrary contactStepLibrary;
     private final RegistrationStepLibrary registrationStepLibrary;
     private CreateContactRequest createContactRequest;
+    private HttpResponse<String> getAllContactsResponse;
+    private HttpResponse<String> postCreateContactResponse;
+    private HttpResponse<String> postCreateUserResponse;
 
     public ContactStepDefinitions(ContactStepLibrary contactStepLibrary,
                                   ScenarioContext scenarioContext,
@@ -29,18 +35,18 @@ public class ContactStepDefinitions {
     @Given("a registered user exists and is logged in")
     public void aRegisteredUserExistsAndIsLoggedIn() throws IOException, InterruptedException {
         CreateUserRequest createUserRequest = registrationStepLibrary.createUserRequest("John", "Doe");
-        registrationStepLibrary.postCreateUserRequest(createUserRequest);
+        postCreateUserResponse = registrationStepLibrary.postCreateUserRequest(createUserRequest);
         scenarioContext.setEmail(createUserRequest.getEmail());
         scenarioContext.setPassword(createUserRequest.getPassword());
-        scenarioContext.setAuthenticationToken(registrationStepLibrary.extractToken());
+        scenarioContext.setAuthenticationToken(registrationStepLibrary.extractToken(postCreateUserResponse));
         UserLoginRequest userLoginRequest = registrationStepLibrary.createUserLoginRequest(createUserRequest.getEmail(), createUserRequest.getPassword(), false);
-        registrationStepLibrary.postUserLoginRequest(userLoginRequest);
+        postCreateUserResponse = registrationStepLibrary.postUserLoginRequest(userLoginRequest);
     }
 
     @Given("I create a new contact")
     public void iCreateANewContact() throws IOException, InterruptedException {
         createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "Bongomo");
-        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
+        postCreateContactResponse = contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
     }
 
     @When("I create a new contact with missing {string}")
@@ -56,7 +62,7 @@ public class ContactStepDefinitions {
 
     @And("the returned contact details should match the submitted details")
     public void theReturnedContactDetailsShouldMatchTheSubmittedDetails() throws JsonProcessingException {
-        contactStepLibrary.validateCreatedContactResponse(createContactRequest);
+        contactStepLibrary.validateCreatedContactResponse(createContactRequest, postCreateContactResponse);
     }
 
     @When("I retrieve contact details")
@@ -66,39 +72,34 @@ public class ContactStepDefinitions {
 
     @Then("I store the session token")
     public void iStoreTheSessionToken() throws JsonProcessingException {
-        scenarioContext.setSessionToken(registrationStepLibrary.extractToken());
+        scenarioContext.setSessionToken(registrationStepLibrary.extractToken(postCreateUserResponse));
     }
 
     @Then("I store the contact id")
     public void iStoreTheContactId() throws JsonProcessingException {
-        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId());
-    }
-
-    @Then("the response status code is {int}")
-    public void validateStatusCode(int expectedStatusCode) {
-        contactStepLibrary.validateStatusCode(expectedStatusCode);
+        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId(postCreateContactResponse));
     }
 
     @When("I retrieve all contact details")
     public void iRetrieveAllContactDetails() throws IOException, InterruptedException {
-        contactStepLibrary.getAllContactsRequest(scenarioContext.getSessionToken());
+        getAllContactsResponse = contactStepLibrary.getAllContactsRequest(scenarioContext.getSessionToken());
     }
 
     @Then("the invalid contact has not been created")
     public void theInvalidContactHasNotBeenCreated() throws JsonProcessingException {
-        contactStepLibrary.validateContactListIsEmpty();
+        contactStepLibrary.validateContactListIsEmpty(getAllContactsResponse);
     }
 
     @And("an existing contact belongs to the user")
     public void anExistingContactBelongsToTheUser() throws IOException, InterruptedException {
         createContactRequest = contactStepLibrary.createContactRequest("Bikembe", "Bongomo");
-        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
-        contactStepLibrary.validateStatusCode(201);
-        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId());
+        postCreateContactResponse = contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getSessionToken());
+        assertEquals(201, postCreateContactResponse.statusCode());
+        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId(postCreateContactResponse));
     }
 
     @When("I delete the existing contact")
     public void iDeleteTheExistingContact() throws IOException, InterruptedException {
-        contactStepLibrary.deleteContactRequest();
+        scenarioContext.setLatestResponse(contactStepLibrary.deleteContactRequest());
     }
 }

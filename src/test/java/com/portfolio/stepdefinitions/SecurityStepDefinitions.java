@@ -11,11 +11,15 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import java.io.IOException;
+import java.net.http.HttpResponse;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SecurityStepDefinitions {
     private final ContactStepLibrary contactStepLibrary;
     private final RegistrationStepLibrary registrationStepLibrary;
     private final ScenarioContext scenarioContext;
+    private HttpResponse<String> getContactResponse;
 
     public SecurityStepDefinitions(ContactStepLibrary contactStepLibrary,
                                    RegistrationStepLibrary registrationStepLibrary,
@@ -38,47 +42,42 @@ public class SecurityStepDefinitions {
         contactStepLibrary.getAllContactsRequest("invalid356");
     }
 
-    @Then("the returned response status code should be {int}")
-    public void validateStatusCode(int expectedStatusCode) {
-        contactStepLibrary.validateStatusCode(expectedStatusCode);
-    }
-
     @Given("two independently registered users exist")
     public void twoIndependentlyRegisteredUsersExist() throws IOException, InterruptedException {
         createUserRequest = registrationStepLibrary.createUserRequest("Dom", "A");
-        registrationStepLibrary.postCreateUserRequest(createUserRequest);
-        registrationStepLibrary.validateStatusCode(201);
-        registrationStepLibrary.validateReturnedToken(true);
-        scenarioContext.storeUserToken("userA", registrationStepLibrary.extractToken());
+        HttpResponse<String> postCreateUserResponse = registrationStepLibrary.postCreateUserRequest(createUserRequest);
+        assertEquals(201, postCreateUserResponse.statusCode());
+        registrationStepLibrary.validateReturnedToken(true, postCreateUserResponse);
+        scenarioContext.storeUserToken("userA", registrationStepLibrary.extractToken(postCreateUserResponse));
         createUserRequest = registrationStepLibrary.createUserRequest("Dom", "B");
-        registrationStepLibrary.postCreateUserRequest(createUserRequest);
-        registrationStepLibrary.validateStatusCode(201);
-        registrationStepLibrary.validateReturnedToken(true);
-        scenarioContext.storeUserToken("userB", registrationStepLibrary.extractToken());
+        postCreateUserResponse = registrationStepLibrary.postCreateUserRequest(createUserRequest);
+        assertEquals(201, postCreateUserResponse.statusCode());
+        registrationStepLibrary.validateReturnedToken(true, postCreateUserResponse);
+        scenarioContext.storeUserToken("userB", registrationStepLibrary.extractToken(postCreateUserResponse));
 
     }
 
     @And("User A has created a contact")
     public void userAHasCreatedAContact() throws IOException, InterruptedException {
         createContactRequest = contactStepLibrary.createContactRequest("Barcola", "Sylvester");
-        contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getUserToken("userA"));
-        contactStepLibrary.validateStatusCode(201);
-        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId());
+        HttpResponse<String> postCreateContactResponse = contactStepLibrary.postCreateContactRequest(createContactRequest, scenarioContext.getUserToken("userA"));
+        assertEquals(201, postCreateContactResponse.statusCode());
+        scenarioContext.setContactId(contactStepLibrary.extractCreatedContactId(postCreateContactResponse));
     }
 
     @When("User B attempts to retrieve User A's contact")
     public void userBAttemptsToRetrieveUserASContact() throws IOException, InterruptedException {
-        contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getUserToken("userB"));
+        getContactResponse = contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getUserToken("userB"));
     }
 
     @Then("access to the contact should be denied")
     public void accessToTheContactShouldBeDenied() {
-        contactStepLibrary.validateStatusCode(404);
+        assertEquals(404, getContactResponse.statusCode());
     }
 
     @And("User A should still be able to retrieve their contact")
     public void userAShouldStillBeAbleToRetrieveTheirContact() throws IOException, InterruptedException {
-        contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getUserToken("userA"));
-        contactStepLibrary.validateStatusCode(200);
+       getContactResponse = contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getUserToken("userA"));
+       assertEquals(200, getContactResponse.statusCode());
     }
 }

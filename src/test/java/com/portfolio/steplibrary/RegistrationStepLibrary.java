@@ -2,6 +2,7 @@ package com.portfolio.steplibrary;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.portfolio.client.ApiClient;
+import com.portfolio.context.ScenarioContext;
 import com.portfolio.models.CreateUserRequest;
 import com.portfolio.models.CreateUserResponse;
 import com.portfolio.models.UserLoginRequest;
@@ -17,15 +18,17 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RegistrationStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ApiClient apiClient;
+    private final ScenarioContext scenarioContext;
 
     public RegistrationStepLibrary(
             RegistrationUtils registrationUtils,
-            ApiClient apiClient) {
+            ApiClient apiClient,
+            ScenarioContext scenarioContext) {
 
         this.registrationUtils = registrationUtils;
         this.apiClient = apiClient;
+        this.scenarioContext = scenarioContext;
     }
-    private HttpResponse<String> response;
 
     public CreateUserRequest createUserRequest(String firstName, String lastName){
         return CreateUserRequest.builder().
@@ -37,21 +40,23 @@ public class RegistrationStepLibrary {
 
     }
 
-    public void postCreateUserRequest(CreateUserRequest createdUser) throws IOException, InterruptedException {
-        response = apiClient.post("users", createdUser, null);
+    public HttpResponse<String> postCreateUserRequest(CreateUserRequest createdUser) throws IOException, InterruptedException {
+        HttpResponse<String> response = apiClient.post("users", createdUser, null);
+        scenarioContext.setLatestResponse(response);
+        return response;
     }
 
-    public void validateCreatedUserResponse(String firstName, String lastName, String email) throws JsonProcessingException {
+    public void validateCreatedUserResponse(String firstName, String lastName, String email, HttpResponse<String> createUserResponse) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
-        CreateUserResponse actualResponse = mapper.readValue(response.body(), CreateUserResponse.class);
+        CreateUserResponse actualResponse = mapper.readValue(createUserResponse.body(), CreateUserResponse.class);
 
         assertEquals(firstName, actualResponse.getUser().getFirstName());
         assertEquals(lastName, actualResponse.getUser().getLastName());
         assertEquals(email, actualResponse.getUser().getEmail());
     }
 
-    public void validateReturnedToken(boolean expectToken) throws JsonProcessingException {
-        String responseBody = response.body();
+    public void validateReturnedToken(boolean expectToken, HttpResponse<String> createUserResponse) throws JsonProcessingException {
+        String responseBody = createUserResponse.body();
         if(responseBody == null || responseBody.isBlank()){
             assertFalse(expectToken, "Expected an authentication token but the response body was empty");
             return;
@@ -66,10 +71,6 @@ public class RegistrationStepLibrary {
             assertTrue(actualToken.isBlank(), "Expected an empty authentication token");
         }
 
-    }
-
-    public void validateStatusCode(int statusCode){
-        assertEquals(statusCode, response.statusCode());
     }
 
     public String randomEmail(){
@@ -87,12 +88,13 @@ public class RegistrationStepLibrary {
     }
 
     public HttpResponse<String> postUserLoginRequest(UserLoginRequest userLoginRequest) throws IOException, InterruptedException {
-        response = apiClient.post("users/login", userLoginRequest, null);
+        HttpResponse<String> response = apiClient.post("users/login", userLoginRequest, null);
+        scenarioContext.setLatestResponse(response);
         return response;
     }
 
-    public String extractToken() throws JsonProcessingException {
-        String responseBody = response.body();
+    public String extractToken(HttpResponse<String> createUserResponse) throws JsonProcessingException {
+        String responseBody = createUserResponse.body();
         ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonResponse = mapper.readTree(responseBody);
         return jsonResponse.path("token").asText("");

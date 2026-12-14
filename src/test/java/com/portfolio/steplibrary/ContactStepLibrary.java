@@ -20,7 +20,6 @@ public class ContactStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ScenarioContext scenarioContext;
     private final ApiClient apiClient;
-    HttpResponse<String> response;
 
     public ContactStepLibrary(
             RegistrationUtils registrationUtils,
@@ -49,49 +48,52 @@ public class ContactStepLibrary {
 
     }
 
-    public void postCreateContactRequest(CreateContactRequest createContactRequest, String sessionToken) throws IOException, InterruptedException {
-        response = apiClient.post("contacts", createContactRequest, sessionToken);
-        System.out.println("Status Code: " + response.statusCode());
+    public HttpResponse<String> postCreateContactRequest(CreateContactRequest createContactRequest, String sessionToken) throws IOException, InterruptedException {
+       HttpResponse<String> response = apiClient.post("contacts", createContactRequest, sessionToken);
+       scenarioContext.setLatestResponse(response);
+       return response;
     }
 
-    public void getContactRequest(String contactId, String sessionToken) throws IOException, InterruptedException {
+    public HttpResponse<String> getContactRequest(String contactId, String sessionToken) throws IOException, InterruptedException {
         String targetEndpoint = "contacts/" + contactId;
-        response = apiClient.get(targetEndpoint, sessionToken);
-        System.out.println("Response Body: " + response.body());
+        HttpResponse<String> response = apiClient.get(targetEndpoint, sessionToken);
+        scenarioContext.setLatestResponse(response);
+        return response;
     }
 
-    public void getAllContactsRequest(String sessionToken) throws IOException, InterruptedException {
-        response = apiClient.get("contacts", sessionToken);
-        System.out.println("Response Body: " + response.body());
+    public HttpResponse<String> getAllContactsRequest(String sessionToken) throws IOException, InterruptedException {
+        HttpResponse<String> response = apiClient.get("contacts", sessionToken);
+        scenarioContext.setLatestResponse(response);
+        return response;
     }
 
-    public void deleteContactRequest() throws IOException, InterruptedException {
+    public HttpResponse<String> deleteContactRequest() throws IOException, InterruptedException {
         String targetEndpoint = "contacts/" + scenarioContext.getContactId();
-        response = apiClient.delete(targetEndpoint, scenarioContext.getSessionToken());
+        HttpResponse<String> response = apiClient.delete(targetEndpoint, scenarioContext.getSessionToken());
         assertEquals(200, response.statusCode());
-        System.out.println("Status Code: " + response.statusCode());
+        return response;
     }
 
-    public void validateContactListIsEmpty() throws JsonProcessingException {
-        String responseBody = response.body();
+    public void validateContactListIsEmpty(HttpResponse<String> getAllContactsResponse) throws JsonProcessingException {
+        String responseBody = getAllContactsResponse.body();
         ObjectMapper mapper = new ObjectMapper();
         JsonNode contacts = mapper.readTree(responseBody);
         assertTrue(contacts.isArray());
         assertEquals(0, contacts.size());
     }
 
-    public String extractCreatedContactId() throws JsonProcessingException {
-        String responseBody = response.body();
+    public String extractCreatedContactId(HttpResponse<String> createContactResponse) throws JsonProcessingException {
+        String responseBody = createContactResponse.body();
         ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonResponse = mapper.readTree(responseBody);
         return jsonResponse.path("_id").asText("");
     }
 
-    public void validateCreatedContactResponse(CreateContactRequest createContactRequest) throws JsonProcessingException {
+    public void validateCreatedContactResponse(CreateContactRequest createContactRequest, HttpResponse<String> createContactResponse) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        CreateContactResponse actualResponse = mapper.readValue(response.body(), CreateContactResponse.class);
+        CreateContactResponse actualResponse = mapper.readValue(createContactResponse.body(), CreateContactResponse.class);
 
         assertNotNull(actualResponse.get_id());
         assertEquals(createContactRequest.getFirstName(), actualResponse.getFirstName());
@@ -106,9 +108,5 @@ public class ContactStepLibrary {
         assertEquals(createContactRequest.getPostalCode(), actualResponse.getPostalCode());
         assertEquals(createContactRequest.getCountry(), actualResponse.getCountry());
 
-    }
-
-    public void validateStatusCode(int statusCode){
-        assertEquals(statusCode, response.statusCode());
     }
 }
