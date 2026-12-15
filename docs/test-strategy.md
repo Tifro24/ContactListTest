@@ -72,5 +72,5 @@ This approach aims to produce a reliable, maintainable and scalable automation f
 We do not have a controlled testing environments.
 We also do not have access to the internal code.
 We don't have server logs so we cannot verify how the code is running step by step.
-There is also a data purge that occurs and we do not know the details of such.
+There is also a data purge that occurs, and we do not know the details of such.
 

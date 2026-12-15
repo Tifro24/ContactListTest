@@ -87,7 +87,7 @@ Test Steps:
 6. Inspect the HTTP response - should receive 404 not found. 
 Expected Result: 
 - Return a 200 response with "contact deleted" success message. 
-- The contact is not found in the get contact response (i.e the response to the get request is empty).
+- The contact is not found in the get contact response (i.e. the response to the get request is empty).
 - The deleted contact is no longer retrievable
 
 Priority: Medium

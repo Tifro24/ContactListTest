@@ -1,6 +1,8 @@
 package com.portfolio.steplibrary;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.portfolio.client.ApiClient;
 import com.portfolio.context.ScenarioContext;
 import com.portfolio.models.CreateUserRequest;
@@ -19,6 +21,7 @@ public class RegistrationStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ApiClient apiClient;
     private final ScenarioContext scenarioContext;
+    private final ObjectMapper mapper;
 
     public RegistrationStepLibrary(
             RegistrationUtils registrationUtils,
@@ -28,6 +31,9 @@ public class RegistrationStepLibrary {
         this.registrationUtils = registrationUtils;
         this.apiClient = apiClient;
         this.scenarioContext = scenarioContext;
+        this.mapper = new ObjectMapper();
+        this.mapper.registerModule(new JavaTimeModule());
+        this.mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     public CreateUserRequest createUserRequest(String firstName, String lastName){
@@ -47,7 +53,6 @@ public class RegistrationStepLibrary {
     }
 
     public void validateCreatedUserResponse(String firstName, String lastName, String email, HttpResponse<String> createUserResponse) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
         CreateUserResponse actualResponse = mapper.readValue(createUserResponse.body(), CreateUserResponse.class);
 
         assertEquals(firstName, actualResponse.getUser().getFirstName());
@@ -61,7 +66,6 @@ public class RegistrationStepLibrary {
             assertFalse(expectToken, "Expected an authentication token but the response body was empty");
             return;
         }
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonResponse = mapper.readTree(responseBody);
         String actualToken = jsonResponse.path("token").asText("");
         if(expectToken){
@@ -95,7 +99,6 @@ public class RegistrationStepLibrary {
 
     public String extractToken(HttpResponse<String> createUserResponse) throws JsonProcessingException {
         String responseBody = createUserResponse.body();
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonResponse = mapper.readTree(responseBody);
         return jsonResponse.path("token").asText("");
     }

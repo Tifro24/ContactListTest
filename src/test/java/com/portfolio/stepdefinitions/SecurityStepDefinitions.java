@@ -1,5 +1,7 @@
 package com.portfolio.stepdefinitions;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.portfolio.context.ScenarioContext;
 import com.portfolio.models.CreateContactRequest;
 import com.portfolio.models.CreateUserRequest;
@@ -79,5 +81,8 @@ public class SecurityStepDefinitions {
     public void userAShouldStillBeAbleToRetrieveTheirContact() throws IOException, InterruptedException {
        getContactResponse = contactStepLibrary.getContactRequest(scenarioContext.getContactId(), scenarioContext.getUserToken("userA"));
        assertEquals(200, getContactResponse.statusCode());
+        ObjectMapper mapper = new ObjectMapper();
+       JsonNode jsonResponse = mapper.readTree(getContactResponse.body());
+       assertEquals(scenarioContext.getContactId(), jsonResponse.path("_id").asText());
     }
 }

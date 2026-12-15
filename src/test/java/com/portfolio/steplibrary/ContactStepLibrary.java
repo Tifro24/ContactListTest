@@ -20,6 +20,7 @@ public class ContactStepLibrary {
     private final RegistrationUtils registrationUtils;
     private final ScenarioContext scenarioContext;
     private final ApiClient apiClient;
+    private final ObjectMapper mapper;
 
     public ContactStepLibrary(
             RegistrationUtils registrationUtils,
@@ -28,6 +29,9 @@ public class ContactStepLibrary {
         this.registrationUtils = registrationUtils;
         this.scenarioContext = scenarioContext;
         this.apiClient = apiClient;
+        this.mapper = new ObjectMapper();
+        this.mapper.registerModule(new JavaTimeModule());
+        this.mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     }
 
@@ -76,7 +80,6 @@ public class ContactStepLibrary {
 
     public void validateContactListIsEmpty(HttpResponse<String> getAllContactsResponse) throws JsonProcessingException {
         String responseBody = getAllContactsResponse.body();
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode contacts = mapper.readTree(responseBody);
         assertTrue(contacts.isArray());
         assertEquals(0, contacts.size());
@@ -84,18 +87,15 @@ public class ContactStepLibrary {
 
     public String extractCreatedContactId(HttpResponse<String> createContactResponse) throws JsonProcessingException {
         String responseBody = createContactResponse.body();
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonResponse = mapper.readTree(responseBody);
         return jsonResponse.path("_id").asText("");
     }
 
     public void validateCreatedContactResponse(CreateContactRequest createContactRequest, HttpResponse<String> createContactResponse) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         CreateContactResponse actualResponse = mapper.readValue(createContactResponse.body(), CreateContactResponse.class);
 
         assertNotNull(actualResponse.get_id());
+        assertFalse(actualResponse.get_id().isBlank());
         assertEquals(createContactRequest.getFirstName(), actualResponse.getFirstName());
         assertEquals(createContactRequest.getLastName(), actualResponse.getLastName());
         assertEquals(createContactRequest.getBirthdate(), actualResponse.getBirthdate());
