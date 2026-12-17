@@ -1,13 +1,16 @@
+
 package com.portfolio.runners;
 
 import org.junit.platform.suite.api.*;
+
+import static io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME;
 
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
 @ConfigurationParameter(
-        key = "cucumber.glue",
-        value = "com.portfolio.stepdefinitions"
+        key = GLUE_PROPERTY_NAME,
+        value = "com.portfolio"
 )
 @ConfigurationParameter(
         key = "cucumber.plugin",
@@ -16,4 +19,3 @@ import org.junit.platform.suite.api.*;
 public class RunCucumberTest {
 
 }
-
