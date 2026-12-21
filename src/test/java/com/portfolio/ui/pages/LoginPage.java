@@ -14,6 +14,7 @@ public class LoginPage {
     private final By emailField = By.id("email");
     private final By passwordField = By.id("password");
     private final By submitButton = By.id("submit");
+    private final By loginErrorMessage =  By.id("error");
 
     public LoginPage(WebDriver driver){
         this.driver = driver;
@@ -35,6 +36,22 @@ public class LoginPage {
 
     public boolean isSubmitButtonDisplayed(){
         return wait.until(ExpectedConditions.visibilityOfElementLocated(submitButton)).isDisplayed();
+    }
+
+    public void enterEmail(String email){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(emailField)).sendKeys(email);
+    }
+
+    public void enterPassword(String password){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField)).sendKeys(password);
+    }
+
+    public void clickSubmit(){
+        wait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
+    }
+
+    public String getLoginErrorMessage(){
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(loginErrorMessage)).getText();
     }
 
 
