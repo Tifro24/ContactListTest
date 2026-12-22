@@ -29,4 +29,19 @@ public class ContactListPage {
     public boolean isContactListHeaderDisplayed(){
         return wait.until(ExpectedConditions.visibilityOfElementLocated(contactListHeader)).isDisplayed();
     }
+
+    public void clickAddContactsButton(){
+        wait.until(ExpectedConditions.elementToBeClickable(addContactsButton)).click();
+    }
+
+    public int countMatchingContacts(String firstName, String lastName, String email){
+        String fullName = firstName + " " + lastName;
+        By contactRow = By.xpath("//table[@id='myTable']//tr[" +
+                "td[normalize-space(.)='" + fullName + "'] " +
+                " and " +
+                "td[normalize-space(.)='" + email + "']]");
+        return wait.until(driver -> !driver.findElements(contactRow).isEmpty() ?
+                driver.findElements(contactRow).size() : null);
+
+    }
 }
