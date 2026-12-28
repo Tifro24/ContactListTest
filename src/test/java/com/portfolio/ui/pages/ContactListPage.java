@@ -44,4 +44,34 @@ public class ContactListPage {
                 driver.findElements(contactRow).size() : null);
 
     }
+
+    public void openContact(String firstName, String lastName, String email){
+        String fullName = firstName + " " + lastName;
+        By contactRow = By.xpath("//table[@id='myTable']//tr[" +
+                "td[normalize-space(.)='" + fullName + "'] " +
+                " and " +
+                "td[normalize-space(.)='" + email + "']]");
+
+        wait.until(ExpectedConditions.elementToBeClickable(contactRow)).click();
+    }
+
+    public boolean isContactAbsent(
+            String firstName,
+            String lastName,
+            String email) {
+
+        String fullName = firstName + " " + lastName;
+
+        By contactRow = By.xpath(
+                "//table[@id='myTable']//tr[" +
+                        "td[normalize-space(.)='" + fullName + "']" +
+                        " and " +
+                        "td[normalize-space(.)='" + email + "']" +
+                        "]"
+        );
+
+        return wait.until(driver ->
+                driver.findElements(contactRow).isEmpty()
+        );
+    }
 }

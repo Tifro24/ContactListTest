@@ -18,7 +18,7 @@ public class TestHooks {
         this.apiClient = apiClient;
     }
 
-    @After("@registration or @contacts or @security or @contactCreation")
+    @After("@registration or @contacts or @security or @contactManagement")
     public void deleteUser() {
         List<String> cleanUpFailures = new ArrayList<>();
 
