@@ -116,10 +116,30 @@ API responses are validated using status-code assertions and, where appropriate,
 - [x] Implement functional, negative and security API tests
 - [x] Implement automated test-data cleanup
 - [x] Refactor framework and complete regression testing
-- [ ] Add UI automation with browser-based tests
-- [ ] Integrate automated execution with GitHub Actions
-- [ ] Complete final portfolio review and documentation
+- [x] Add UI automation with browser-based tests
+- [x] Integrate automated execution with GitHub Actions
+- [x] Complete final portfolio review and documentation
 
-### Future Enhancements
+## Continuous Integration
 
-Potential further development includes additional API edge-case coverage and a separate Spring Boot service for practising integration testing.
+The project uses GitHub Actions to automatically execute
+the API and UI regression suite.
+
+The workflow is triggered by:
+- Pushes to the main branch
+- Pull requests targeting main
+- Manual execution through GitHub Actions
+
+The CI environment uses:
+- Ubuntu 24.04
+- Java 21 (Eclipse Temurin)
+- Maven
+- Google Chrome in headless mode
+
+### Test Reports
+
+After each workflow execution, the Cucumber HTML report
+and Maven Surefire reports are uploaded as downloadable
+GitHub Actions artifacts.
+
+The reports are retained for seven days.
