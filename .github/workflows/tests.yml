@@ -27,3 +27,16 @@ jobs:
 
       - name: Run regression tests
         run: mvn --batch-mode clean test -Dheadless=true
+
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-test-reports
+          path: |
+            target/cucumber-report.html
+            target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 7
+
