@@ -1,153 +1,158 @@
-Test Case ID: TC-001
+# Contact List Application — Automated Test Cases
 
-Title: Verify successful user registration
+## API Test Cases
 
-Preconditions: User is not logged in and the email address has not previously been registered. Does not require an authentication token.
+### TC-001 — Successful User Registration
 
-Test Steps:
-1. Create JSON request body with a first name, last name, email and password.
-2. Send a POST request to /users with the Content-Type: application/json header.
-3. Inspect the HTTP response
-Expected Result: 
-- Should return a 201 response with the correct user's details (as entered in the request)
-- Should return a non-empty token.
+**Precondition:** A unique email address is available.
 
-Priority: High
+**Steps:** Submit valid user registration details using `POST /users`.
 
-Test Case ID: TC-002
+**Expected:** HTTP 201, correct returned user details and non-empty authentication token.
 
-Title: 	Login using incorrect credentials
+**Priority:** High
 
-Preconditions: A registered user exists and not currently logged in. Does not require an authentication token.
+### TC-002 — Login with Invalid Credentials
 
-Test Steps:
-1. Create JSON request body with a valid email and incorrect password.
-2. Send a POST request to /users/login with the Content-Type: application/json header.
-3. Inspect the HTTP response
-Expected Result: 
-- Should return a 401 unauthorised response.
+**Precondition:** A registered user exists.
 
-Priority: High
+**Steps:** Submit the user's email with an incorrect password using `POST /users/login`.
 
-Test Case ID: TC-003
+**Expected:** HTTP 401 and no valid authentication token.
 
-Title: 	Create a contact with valid details
+**Priority:** High
 
-Preconditions: A registered user that is already logged in. Authentication token is required.
+### TC-003 — Login with Valid Credentials
 
-Test Steps:
-1. Create JSON request body with a firstName and lastName.
-2. Add the correct authentication token as part of the request
-3. Send a POST request to /contacts with the Content-Type: application/json header.
-4. Inspect the HTTP response
-5. Store the newly created id for that contact - contactId
-6. Send a GET request to /contacts/{contactId} with the Content-Type: application/json header.
-7. Add the correct authentication token as part of the request
-Expected Result: 
-- A new contact is created and returned with its details in the response (matching firstName and lastName with the details in the request). 
-- The API returns a 201 Created response.
-- The API returns the 200 success response for the retrieval of the created user
-- It returns the details of the retrieved user in the response.
+**Precondition:** A registered user exists.
 
-Priority: High
+**Steps:** Submit valid credentials using `POST /users/login`.
 
-Test Case ID: TC-004
+**Expected:** HTTP 200 and a valid authentication token.
 
-Title: 	Validate contact creation fails when lastName is empty. 
+**Priority:** High
 
-Preconditions: A registered user is already logged in. Authentication token is required.
+### TC-004 — Successful Contact Creation and Retrieval
 
-Test Steps:
-1. Create JSON request body with a valid firstName and empty lastName.
-2. Add the correct authentication token as part of the request
-3. Send a POST request to /contacts with the Content-Type: application/json header.
-4. Inspect the HTTP response
-5. Send a GET request to /contacts
-6. Add the correct authentication token as part of the request.
-7. Inspect the HTTP response
-Expected Result: 
-- It should return a 400 bad request. 
-- An error message stating that the last name is missing.
-- Response to the get request should be empty, validating the contact was not created.
+**Precondition:** An authenticated user exists.
 
-Priority: High
+**Steps:**
+1. Create a contact using `POST /contacts`.
+2. Verify HTTP 201 and returned contact details.
+3. Store the contact ID.
+4. Retrieve the contact using `GET /contacts/{id}`.
 
-Test Case ID: TC-005
+**Expected:** HTTP 200 for retrieval, with contact details matching the submitted data.
 
-Title: 	Delete an existing contact
+**Priority:** High
 
-Preconditions: A registered user is already logged in with valid authentication token. A contact has been created with it's contactId stored.
+### TC-005 — Reject Missing Required Contact Fields
 
-Test Steps:
-1. Send a DELETE request to /contacts/{contactId}.
-2. Add the correct authentication token as part of the request
-3. Inspect the HTTP response.
-4. Send a GET request to /contacts/{contactId}.
-5. Add the correct authentication token as part of the request
-6. Inspect the HTTP response - should receive 404 not found. 
-Expected Result: 
-- Return a 200 response with "contact deleted" success message. 
-- The contact is not found in the get contact response (i.e. the response to the get request is empty).
-- The deleted contact is no longer retrievable
+**Precondition:** An authenticated user exists.
 
-Priority: Medium
+**Test data:** Missing first name or missing last name (two scenario-outline examples).
 
-Test Case ID: TC-006
+**Steps:**
+1. Submit the invalid contact using `POST /contacts`.
+2. Retrieve the user's contact list using `GET /contacts`.
 
-Title: 	Login using correct user details
+**Expected:** Creation returns HTTP 400. Retrieval returns HTTP 200 and an empty contact list for the fresh test user.
 
-Preconditions: A registered user exists and not currently logged in. Does not require an authentication token.
+**Priority:** High
 
-Test Steps:
-1. Create JSON request body with a valid email and valid password.
-2. Send a POST request to /users/login with the Content-Type: application/json header.
-3. Inspect the HTTP response
-   Expected Result:
-- Should return a 200 response.
+### TC-006 — Successful Contact Deletion
 
-Priority: High
+**Precondition:** An authenticated user owns a contact.
 
-Test Case ID: TC-007
+**Steps:**
+1. Delete the contact using `DELETE /contacts/{id}`.
+2. Attempt to retrieve it using `GET /contacts/{id}`.
 
-Title: 	Reject contact retrieval without authentication
+**Expected:** HTTP 200 for deletion, followed by HTTP 404 for retrieval.
 
-Preconditions: A registered user exists and is currently logged in. Does not require an authentication token.
+**Priority:** High
 
-Test Steps:
-1. Send a GET request to /contacts without an authentication token.
-2. Inspect the HTTP response
-   Expected Result:
-- Should return a 401 response.
+### TC-007 — Reject Missing Authentication
 
-Priority: High
+**Steps:** Submit `GET /contacts` without an authentication token.
 
-Test Case ID: TC-008
+**Expected:** HTTP 401.
 
-Title: 	Reject contact retrieval with an invalid token
+**Priority:** High
 
-Preconditions: A registered user exists and is currently logged in. Requires an authentication token.
+### TC-008 — Reject Invalid Authentication
 
-Test Steps:
-1. Send a GET request to /contacts with an invalid token.
-2. Inspect the HTTP response
-   Expected Result:
-- Should return a 401 response.
+**Steps:** Submit `GET /contacts` using an invalid token.
 
-Priority: High
+**Expected:** HTTP 401.
 
-Test Case ID: TC-009
+**Priority:** High
 
-Title: 	Prevent one user from accessing another user's contact
+### TC-009 — Prevent Cross-User Contact Access
 
-Preconditions: Two registered users exists (User A and User B). User A has a contact. 
+**Precondition:** User A and User B are independently registered, and User A owns a contact.
 
-Test Steps:
-1. Create User A and create a contact for User A
-2. Store the contact ID for the created contact of User A
-3. Create User B
-4. User B attempts to retrieve the contact details for the stored contact ID
-5. Inspect the HTTP response
-   Expected Result:
-- Should return a 401 response.
+**Steps:**
+1. User B attempts to retrieve User A's contact.
+2. Verify the response.
+3. User A attempts to retrieve the same contact.
 
-Priority: High
+**Expected:** User B receives HTTP 404. User A receives HTTP 200 and the correct contact ID.
+
+**Priority:** High
+
+---
+
+## UI Test Cases
+
+### UI-001 — Verify Login Form
+
+**Steps:** Navigate to the login page.
+
+**Expected:** Email field, password field and Submit button are displayed.
+
+### UI-002 — Successful UI Login
+
+**Precondition:** A test user is registered through the API.
+
+**Steps:** Enter valid credentials and submit.
+
+**Expected:** Contact List page heading and controls are displayed.
+
+### UI-003 — Invalid UI Login
+
+**Precondition:** A test user is registered through the API.
+
+**Steps:** Enter the registered email with an incorrect password.
+
+**Expected:** The expected login error message is displayed.
+
+### UI-004 — Successful UI Contact Creation
+
+**Precondition:** An authenticated test user exists.
+
+**Steps:** Open Add Contact, enter valid contact details and submit.
+
+**Expected:** Exactly one matching contact appears in the Contact List.
+
+### UI-005 — Successful UI Contact Deletion
+
+**Precondition:** A contact is created using the API for the authenticated user.
+
+**Steps:**
+1. Locate and open the existing contact.
+2. Verify its details.
+3. Click Delete.
+4. Verify and accept the confirmation dialog.
+5. Check the Contact List.
+6. Attempt to retrieve the deleted contact using the API.
+
+**Expected:** The contact no longer appears in the UI, and API retrieval returns HTTP 404.
+
+---
+
+## Execution and Cleanup
+
+Tests use scenario-specific data and Cucumber hooks for cleanup. The complete regression suite runs locally through Maven and automatically through GitHub Actions.
+
+The current feature files represent 15 executed scenarios, including the two TC-005 examples.

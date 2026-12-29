@@ -7,6 +7,7 @@ import com.portfolio.ui.BrowserContext;
 import com.portfolio.ui.pages.AddContactPage;
 import com.portfolio.ui.pages.ContactDetailsPage;
 import com.portfolio.ui.pages.ContactListPage;
+import com.portfolio.utils.RegistrationUtils;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -21,6 +22,7 @@ public class ContactUiStepDefinitions {
     private final BrowserContext browserContext;
     private final ContactStepLibrary contactStepLibrary;
     private final ScenarioContext scenarioContext;
+    private final RegistrationUtils registrationUtils;
 
     private AddContactPage addContactPage;
     private ContactListPage contactListPage;
@@ -32,10 +34,12 @@ public class ContactUiStepDefinitions {
     public ContactUiStepDefinitions(
             BrowserContext browserContext,
             ContactStepLibrary contactStepLibrary,
-            ScenarioContext scenarioContext) {
+            ScenarioContext scenarioContext,
+            RegistrationUtils registrationUtils) {
         this.browserContext = browserContext;
         this.contactStepLibrary = contactStepLibrary;
         this.scenarioContext = scenarioContext;
+        this.registrationUtils = registrationUtils;
     }
 
     @And("I open the Add Contacts page")
@@ -58,7 +62,7 @@ public class ContactUiStepDefinitions {
     public void iEnterValidContactDetails() {
         contactFirstName = "Patrice";
         contactLastName = "Lumumba";
-        contactEmail = "john316@bible.com";
+        contactEmail = registrationUtils.createRandomEmail();
         addContactPage.enterFirstName(contactFirstName);
         addContactPage.enterLastName(contactLastName);
         addContactPage.enterEmail(contactEmail);

@@ -34,44 +34,37 @@ public class ContactListPage {
         wait.until(ExpectedConditions.elementToBeClickable(addContactsButton)).click();
     }
 
-    public int countMatchingContacts(String firstName, String lastName, String email){
-        String fullName = firstName + " " + lastName;
-        By contactRow = By.xpath("//table[@id='myTable']//tr[" +
-                "td[normalize-space(.)='" + fullName + "'] " +
-                " and " +
-                "td[normalize-space(.)='" + email + "']]");
-        return wait.until(driver -> !driver.findElements(contactRow).isEmpty() ?
-                driver.findElements(contactRow).size() : null);
 
-    }
-
-    public void openContact(String firstName, String lastName, String email){
-        String fullName = firstName + " " + lastName;
-        By contactRow = By.xpath("//table[@id='myTable']//tr[" +
-                "td[normalize-space(.)='" + fullName + "'] " +
-                " and " +
-                "td[normalize-space(.)='" + email + "']]");
-
-        wait.until(ExpectedConditions.elementToBeClickable(contactRow)).click();
-    }
-
-    public boolean isContactAbsent(
+    private By contactRowLocator(
             String firstName,
             String lastName,
             String email) {
 
         String fullName = firstName + " " + lastName;
 
-        By contactRow = By.xpath(
+        return By.xpath(
                 "//table[@id='myTable']//tr[" +
                         "td[normalize-space(.)='" + fullName + "']" +
                         " and " +
                         "td[normalize-space(.)='" + email + "']" +
                         "]"
         );
+    }
 
-        return wait.until(driver ->
-                driver.findElements(contactRow).isEmpty()
-        );
+
+    public int countMatchingContacts(String firstName, String lastName, String email){
+        By contactRow = contactRowLocator(firstName, lastName, email);
+        return wait.until(driver -> !driver.findElements(contactRow).isEmpty() ? driver.findElements(contactRow).size() : null);
+
+    }
+
+    public void openContact(String firstName, String lastName, String email){
+        By contactRow = contactRowLocator(firstName, lastName, email);
+        wait.until(ExpectedConditions.elementToBeClickable(contactRow)).click();
+    }
+
+    public boolean isContactAbsent(String firstName, String lastName, String email) {
+        By contactRow = contactRowLocator(firstName, lastName, email);
+        return wait.until(driver -> driver.findElements(contactRow).isEmpty());
     }
 }

@@ -2,144 +2,168 @@
 
 ## Project Overview
 
-This project is a Java-based API test automation framework developed to test the [Thinking Tester Contact List application](https://thinking-tester-contact-list.herokuapp.com/).
+A Java-based API and UI test automation framework for the [Thinking Tester Contact List application](https://thinking-tester-contact-list.herokuapp.com/).
 
-The framework uses Cucumber and JUnit 5 to automate functional, negative and security test scenarios covering user registration, authentication and contact management.
+The project uses Cucumber, JUnit 5, Java HttpClient and Selenium WebDriver to automate functional, negative and security-focused test scenarios covering user registration, authentication and contact management.
 
-The project demonstrates API automation, reusable framework design, dependency injection, automated test-data management and security testing.
-
-UI automation and CI/CD integration are planned extensions.
+The framework demonstrates reusable test architecture, dependency injection, Page Object Model design, scenario-isolated test data, automated cleanup and CI execution through GitHub Actions.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Java 21 | Test automation development |
-| Maven | Dependency management and build execution |
-| Cucumber | Behaviour-driven development (BDD) |
-| JUnit 5 | Test assertions and execution integration |
-| Java HttpClient | Sending HTTP requests |
+| Java 21 | Automation development |
+| Maven | Build and dependency management |
+| Cucumber | Behaviour-driven test scenarios |
+| JUnit 5 | Assertions and test execution |
+| Java HttpClient | REST API requests |
 | Jackson | JSON serialisation and deserialisation |
-| PicoContainer | Dependency injection and scenario-scoped object management |
-| Lombok | Reducing Java boilerplate code |
+| Selenium WebDriver | Browser automation |
+| PicoContainer | Dependency injection and scenario-scoped object sharing |
+| Lombok | Reducing Java boilerplate |
+| GitHub Actions | Automated regression execution and reporting |
 
 ## Test Coverage
 
-The automated test suite currently covers:
+### API Automation
 
-- Successful user registration and authentication
-- Invalid login attempts
+- Successful registration and authentication
+- Valid and invalid login attempts
 - Contact creation and retrieval
-- Contact input validation and rejection of invalid data
-- Contact deletion and verification
+- Validation of missing required contact fields
+- Contact deletion and retrieval verification
 - Requests with missing or invalid authentication tokens
-- Cross-user authorisation, verifying that one user cannot access another user's contacts
+- Cross-user access control, ensuring users cannot access another user's contacts
 
-Tests include both positive and negative scenarios, with additional verification of API responses and resource state.
+### UI Automation
+
+- UI-001: Verify login form elements are displayed
+- UI-002: Successfully log in with valid credentials
+- UI-003: Reject invalid login credentials and display an error
+- UI-004: Create a contact through the UI and verify it appears in the Contact List
+- UI-005: Delete an existing contact through the UI, with UI and API verification
+
+The suite combines API-based test setup with Selenium-based user interactions where appropriate.
 
 ## Framework Architecture
 
-The framework separates test execution, API operations and scenario-specific state management into distinct components.
+The project separates API communication, browser interactions, scenario state and test assertions.
 
 | Component | Responsibility |
 |---|---|
-| `ApiClient` | Provides reusable HTTP POST, GET and DELETE operations |
-| Step Libraries | Handle user and contact API operations and response processing |
-| Step Definitions | Connect Cucumber feature steps to Java methods and assertions |
-| `ScenarioContext` | Stores and shares scenario-specific information, including authentication tokens, contact IDs and HTTP responses |
-| `TestHooks` | Performs automated cleanup after test execution |
-| Request and Response Models | Represent API request and response data using Java objects |
+| `ApiClient` | Reusable HTTP GET, POST and DELETE operations |
+| Step Libraries | Application-specific API requests and response validation |
+| Step Definitions | Connect Cucumber steps to Java automation |
+| `ScenarioContext` | Shares scenario-specific credentials, tokens, IDs and responses |
+| `BrowserContext` | Manages Selenium WebDriver lifecycle |
+| Page Objects | Encapsulate browser locators and interactions |
+| `UiHooks` | Starts and closes browser sessions |
+| `TestHooks` | Deletes test accounts after execution |
+| Request/Response Models | Represent API payloads using Java objects |
 
-PicoContainer manages dependency injection so that relevant step definitions and hooks can access the same scenario-specific context without relying on static shared state.
+PicoContainer manages scenario-scoped dependencies without relying on static shared test state.
+
+### Design Decisions
+
+**Reusable API Client:** Centralises HTTP request handling and reduces duplication.
+
+**Page Object Model:** Keeps Selenium locators and browser interactions separate from Cucumber assertions.
+
+**Test Isolation:** Each scenario creates its own test accounts and required resources.
+
+**Hybrid API/UI Automation:** Uses APIs for efficient setup and cleanup while reserving Selenium for the UI functionality under test.
+
+**Automated Cleanup:** Cleanup attempts continue when an individual account deletion fails, with failures reported after the attempts.
+
+**Cross-Layer Verification:** Selected UI tests also verify backend resource state through API requests.
 
 ## Running the Tests
 
 ### Prerequisites
 
 - Java JDK 21
-- Apache Maven or an IDE with Maven support
-- An internet connection to access the hosted Contact List application
+- Apache Maven
+- Google Chrome for UI scenarios
+- Internet access to the hosted Contact List application
 
-### Option A — Command Line
+### Command Line
 
-Clone the repository, navigate to its root directory and run:
+Clone the repository and enter the project directory:
+
+```bash
+git clone https://github.com/Tifro24/ContactListTest.git
+cd ContactListTest
+```
+
+Run the complete regression suite:
 
 ```bash
 mvn clean test
 ```
 
-Maven must be installed and accessible through the system PATH.
+Run the suite using headless Chrome:
 
-### Option B — IntelliJ IDEA
+```bash
+mvn clean test -Dheadless=true
+```
 
-1. Open the project in IntelliJ IDEA.
+### IntelliJ IDEA
+
+1. Open the project in IntelliJ.
 2. Open the Maven tool window.
-3. Expand the **Lifecycle** section.
+3. Expand Lifecycle.
 4. Execute `clean`, followed by `test`.
-
-Test results can be reviewed through IntelliJ's test runner and the generated Maven test reports.
-
-## Key Design Decisions
-
-**Reusable API Client**
-
-A dedicated `ApiClient` was introduced to centralise HTTP request handling and reduce duplicated code across step libraries. This allows API operations to be maintained in one place while the step libraries focus on application-specific functionality.
-
-**Dependency Injection**
-
-PicoContainer is used to manage dependencies and share scenario-specific data between step definitions and hooks. This avoids the need for static variables and helps maintain test isolation.
-
-**Independent Test Data**
-
-Test scenarios create their own users and contacts rather than relying on data generated by previous scenarios. This reduces test dependencies and improves reliability.
-
-**Automated Cleanup**
-
-Cucumber `@After` hooks automatically attempt to delete test users. Cleanup failures are collected so that one unsuccessful deletion does not prevent other deletion attempts. Any failures are reported after cleanup has been attempted.
-
-**Response Validation**
-
-API responses are validated using status-code assertions and, where appropriate, comparisons with the original request data. Additional retrieval requests are used to verify resource creation, deletion and data integrity.
-
-## Known Limitations
-
-- The framework depends on a publicly hosted practice API, meaning service outages or environmental issues may affect test execution.
-- The project does not have access to the application's underlying database or server logs.
-- Browser-based UI automation has not yet been implemented.
-- Automated CI/CD execution has not yet been configured.
-
-## Project Roadmap
-
-- [x] Create test strategy and test cases
-- [x] Implement API automation framework
-- [x] Introduce reusable HTTP client and framework components
-- [x] Implement functional, negative and security API tests
-- [x] Implement automated test-data cleanup
-- [x] Refactor framework and complete regression testing
-- [x] Add UI automation with browser-based tests
-- [x] Integrate automated execution with GitHub Actions
-- [x] Complete final portfolio review and documentation
-
-## Continuous Integration
-
-The project uses GitHub Actions to automatically execute
-the API and UI regression suite.
-
-The workflow is triggered by:
-- Pushes to the main branch
-- Pull requests targeting main
-- Manual execution through GitHub Actions
-
-The CI environment uses:
-- Ubuntu 24.04
-- Java 21 (Eclipse Temurin)
-- Maven
-- Google Chrome in headless mode
 
 ### Test Reports
 
-After each workflow execution, the Cucumber HTML report
-and Maven Surefire reports are uploaded as downloadable
-GitHub Actions artifacts.
+- Cucumber HTML: `target/cucumber-report.html`
+- Maven Surefire: `target/surefire-reports/`
 
-The reports are retained for seven days.
+## Continuous Integration
+
+The project uses GitHub Actions to execute the regression suite automatically.
+
+The workflow is triggered by:
+
+- Pushes to `main`
+- Pull requests targeting `main`
+- Manual execution through GitHub Actions
+
+### CI Environment
+
+- Ubuntu 24.04
+- Eclipse Temurin JDK 21
+- Maven
+- Headless Google Chrome
+
+### Reports
+
+The workflow uploads Cucumber HTML and Maven Surefire reports as downloadable GitHub Actions artifacts.
+
+Artifacts are configured for seven-day retention.
+
+## Test Documentation
+
+- [Test Strategy](docs/test-strategy.md)
+- [Test Cases](docs/test-cases.md)
+
+## Known Limitations
+
+- Tests depend on a publicly hosted application, which may experience outages or environmental instability.
+- No access to the application's database, backend source code or server logs.
+- The suite targets selected functional and access-control scenarios rather than exhaustive application coverage.
+- The project is an automation learning and portfolio exercise, not a production security audit.
+
+## Project Status
+
+- [x] Test strategy and test cases
+- [x] API automation framework
+- [x] Reusable framework components and dependency injection
+- [x] Functional, negative and security-focused API scenarios
+- [x] Selenium UI automation
+- [x] Automated test-data cleanup
+- [x] GitHub Actions CI
+- [x] Downloadable regression reports
+- [x] Final portfolio assessment
+
+The core portfolio implementation is complete. Further enhancements may be added as separate learning exercises.
